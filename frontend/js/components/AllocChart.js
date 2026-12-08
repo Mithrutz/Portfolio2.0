@@ -19,17 +19,20 @@ function AllocChart(props){
   poz.forEach(function(p){p.pct=p.ve/tot*100});
   var cm={};
   CATS_R.forEach(function(c){
-    var it=poz.filter(function(p){return p.categorie===c});
+    /* positions inside a category: largest share first */
+    var it=poz.filter(function(p){return p.categorie===c}).sort(function(a,b){return b.ve-a.ve});
     cm[c]={it:it,ve:it.reduce(function(s,p){return s+p.ve},0)};
     cm[c].pct=cm[c].ve/tot*100;
   });
+  /* categories: largest share first (ties keep the default order) */
+  var CATS_S=CATS_R.slice().sort(function(a,b){return (cm[b].ve-cm[a].ve)||(CATS_R.indexOf(a)-CATS_R.indexOf(b))});
 
   var CX=148,CY=148,RO=130,RI=88;
-  var od=CATS_R.reduce(function(a,c){
+  var od=CATS_S.reduce(function(a,c){
     return a.concat(cm[c].it.map(function(p,i){
       return {key:"o"+p.id,v:p.ve,color:PAL_R[c].sh[i%PAL_R[c].sh.length],cat:c,p:p}}))
   },[]);
-  var id2=CATS_R.map(function(c){return {key:c,v:cm[c].ve,color:PAL_R[c].main,cat:c}});
+  var id2=CATS_S.map(function(c){return {key:c,v:cm[c].ve,color:PAL_R[c].main,cat:c}});
   var oa=sectors(od,CX,CY,RO,1.2);
   var ia=sectors(id2,CX,CY,RI,2.0);
   var hcat=typeof hov==="number"?(poz.find(function(p){return p.id===hov})||{}).categorie:typeof hov==="string"&&hov!=="World"&&hov!=="Romania"?hov:null;
@@ -107,7 +110,7 @@ function AllocChart(props){
         ct
       ),
       h("div",{style:{display:"flex",gap:10,marginTop:8,flexWrap:"wrap",justifyContent:"center"}},
-        CATS_R.filter(function(c){return cm[c].it.length>0}).map(function(c){
+        CATS_S.filter(function(c){return cm[c].it.length>0}).map(function(c){
           var dim=hov!==null&&hov!==c&&hcat!==c;
           return h("div",{key:c,style:{display:"flex",alignItems:"center",gap:4,cursor:"pointer",opacity:dim?0.4:1,transition:"opacity .15s"},
             onMouseEnter:function(){setHov(c)},onMouseLeave:function(){setHov(null)}},
@@ -147,7 +150,7 @@ function AllocChart(props){
         ),
         h("span",{style:{fontSize:11,color:"#4b5563"}},poz.length+" positions")
       ),
-      CATS_R.map(function(cat){
+      CATS_S.map(function(cat){
         var cd=cm[cat]; if(!cd.it.length)return null;
         var pal=PAL_R[cat],clit=hov===cat||hcat===cat,cdim=hov!==null&&!clit;
         return h("div",{key:cat,style:{background:"#111827",border:"1px solid",borderColor:clit?pal.main+"55":"#1f2937",borderRadius:12,overflow:"hidden",opacity:cdim?0.35:1,transition:"all .2s",boxShadow:clit?"0 0 16px "+pal.main+"1a":"none"}},
