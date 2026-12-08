@@ -249,7 +249,9 @@ function MiniDonut(props){
     "Nicio position "+label);
 
   var CX=90,CY=90,R=75,SW=22;
-  var sd=CATS_R.map(function(c){return {key:c,v:cm2[c].ve,color:PAL_R[c].main}}).filter(function(d){return d.v>0});
+  /* region donut + legend: largest category first */
+  var CATS_S=CATS_R.slice().sort(function(a,b){return (cm2[b].ve-cm2[a].ve)||(CATS_R.indexOf(a)-CATS_R.indexOf(b))});
+  var sd=CATS_S.map(function(c){return {key:c,v:cm2[c].ve,color:PAL_R[c].main}}).filter(function(d){return d.v>0});
   var sa=sectors(sd,CX,CY,R,1.6);
 
   var ctxt;
@@ -298,7 +300,7 @@ function MiniDonut(props){
     ),
     /* legenda */
     h("div",{style:{display:"flex",flexDirection:"column",gap:4,width:"100%",marginTop:4}},
-      CATS_R.filter(function(c){return cm2[c].ve>0}).map(function(c){
+      CATS_S.filter(function(c){return cm2[c].ve>0}).map(function(c){
         var ve=cm2[c].ve, pct=ve/tot*100;
         var lit=hov===c, dim=hov!==null&&!lit;
         return h("div",{key:c,
